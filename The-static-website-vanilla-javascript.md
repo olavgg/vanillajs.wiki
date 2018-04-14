@@ -1,5 +1,5 @@
 ## Introduction
-In this example I will show how to build something very simple. A table with books rendered with vanilla javascript. More dynamic functionality will come in the guide.
+In this example I will show how to build something very simple. A table with books rendered with vanilla javascript. More dynamic functionality will be implemented in [example2](https://github.com/olavgg/vanillajs/tree/master/example2)
 
 ## Object design
 First we start with a model for books:
