@@ -169,4 +169,4 @@ All you need now is a html page to show the results. Lets create books.html
 ```
 Check the [example1 folder](https://github.com/olavgg/vanillajs/tree/master/example1) for the complete working source code.
 When all this is implemented you will have the following table:
-
+![books table](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/table.png)
