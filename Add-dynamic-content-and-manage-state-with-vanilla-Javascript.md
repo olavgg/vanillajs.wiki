@@ -109,6 +109,7 @@ class BooksCollection{
 
 	addBook(book){
 		this.books.push(book);
+		this.notifyChangeSubscribers();
 	}
 
 	deleteBook(book){
@@ -118,13 +119,16 @@ class BooksCollection{
 				break;
 			}
 		}
+		this.notifyChangeSubscribers();
 	}
 
 	updateBook(obj){
 		const book = this.getBook(obj.id);
 		book.updateProperties(obj);
+		this.notifyChangeSubscribers();
 	}
 }
+
 EventSubscriptionTrait.useBy(BooksCollection.prototype);
 ```
 The last line implement the trait to the BooksCollection class.
