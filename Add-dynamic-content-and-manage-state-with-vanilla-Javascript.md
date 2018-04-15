@@ -5,7 +5,7 @@ So we have come so far to implement a table, and now we want to add manipulation
 ## Refactoring books reference
 We want to change the books list reference as we want to create **listeners** when we add/update/delete books.
 
-For this we create a BooksCollections class
+For this we create a BooksCollections class which has to be added before the BooksTable class.
 ```javascript
 class BooksCollection{
 
@@ -41,7 +41,7 @@ class BooksCollection{
 }
 ```
 
-We also change the updateProperties method in BooksTable to:
+We also update the updateProperties method in BooksTable to:
 ```javascript
 	updateProperties(obj) {
 		this.booksCollection = new BooksCollection();
