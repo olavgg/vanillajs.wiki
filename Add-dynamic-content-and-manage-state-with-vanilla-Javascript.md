@@ -2,6 +2,48 @@ So we have come so far to implement a table, and now we want to add manipulation
 
 # Adding more infrastructure
 
+## Traits
+I will not go much into what traits is, you can search the web for more information. Basically a Trait is a structual construct which makes it easier to create class behavior without repeating yourself. It is similar to mixins, just that it you don't need to add it to every instance. 
+There is a good [stack overflow post](https://stackoverflow.com/questions/1978770/traits-in-javascript) for a simple Trait implementation in Javascript:
+```javascript
+function Trait (methods) {
+	this.traits = [methods];
+}
+
+// https://stackoverflow.com/questions/1978770/traits-in-javascript
+Trait.prototype = {
+
+	constructor: Trait,
+
+	uses: function (trait) {
+		this.traits = this.traits.concat(trait.traits);
+		return this;
+	},
+
+	useBy: function (obj) {
+		for(let i = 0; i < this.traits.length; ++i) {
+			let methods = this.traits[i];
+			for (let prop in methods) {
+				if (methods.hasOwnProperty(prop)) {
+					obj[prop] = obj[prop] || methods[prop];
+				}
+			}
+		}
+	}
+
+};
+
+Trait.unimplemented = function (obj, traitName) {
+
+	if (obj === undefined || traitName === undefined) {
+		throw new Error ("Unimplemented trait property.");
+	}
+	throw new Error (traitName + " is not implemented for " + obj);
+
+};
+```
+
+
 ## Refactoring books reference
 We want to change the books list reference as we want to create **listeners** when we add/update/delete books.
 
