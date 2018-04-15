@@ -42,6 +42,53 @@ Trait.unimplemented = function (obj, traitName) {
 };
 ```
 
+We also need our Trait, the EventSubscriptionTrait. This trait will implement subscribe and notify methods to your classes. You will see later how it works. The trait can be implemented as following:
+```javascript
+const EventSubscriptionTrait = new Trait ({
+
+	changeSubscribers: [],
+
+	/**
+	 * Subscribe for changes
+	 * Add a function you want to be executed whenever this model changes.
+	 *
+	 * @params Function fn
+	 * @return null
+	 */
+	subscribeForChanges: function (fn) {
+		this.changeSubscribers.push(fn);
+	},
+
+	/**
+	 * Unsubscribe from being notified when this model changes.
+	 *
+	 * @params Function fn
+	 * @return null
+	 */
+	unsubscribeChanges: function (fn) {
+		this.changeSubscribers = this.changeSubscribers.filter(
+			function(item){
+				return item !== fn;
+			}
+		);
+	},
+
+	/**
+	 * Notify subscribers
+	 *
+	 * @return null
+	 */
+	notifyChangeSubscribers: function() {
+		for(let i = 0; i < this.changeSubscribers.length; i++){
+			this.changeSubscribers[i]();
+		}
+	}
+
+});
+
+EventSubscriptionTrait.useBy(BooksCollection.prototype);
+```
+The last line add this trait to the BooksCollection class.
 
 ## Refactoring books reference
 We want to change the books list reference as we want to create **listeners** when we add/update/delete books.
