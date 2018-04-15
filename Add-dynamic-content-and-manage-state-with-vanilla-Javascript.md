@@ -10,7 +10,6 @@ function Trait (methods) {
 	this.traits = [methods];
 }
 
-// https://stackoverflow.com/questions/1978770/traits-in-javascript
 Trait.prototype = {
 
 	constructor: Trait,
