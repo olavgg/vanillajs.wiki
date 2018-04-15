@@ -176,7 +176,7 @@ We start with a base form class, **BaseFormAbstract**
 class BaseFormAbstract{
 
 	constructor(obj){
-		if (new.target === BaseForm) {
+		if (new.target === BaseFormAbstract) {
 			throw new TypeError("Cannot construct Abstract instances directly");
 		}
 		this.method = obj.method || 'POST';
