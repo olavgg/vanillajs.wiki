@@ -86,12 +86,10 @@ const EventSubscriptionTrait = new Trait ({
 
 });
 
-EventSubscriptionTrait.useBy(BooksCollection.prototype);
 ```
-The last line add this trait to the BooksCollection class.
 
 ## Refactoring books reference
-We want to change the books list reference as we want to create **listeners** when we add/update/delete books.
+We want to change the books list reference as we want to implement our EventSubscriptionTrait when we add/update/delete books.
 
 For this we create a BooksCollections class which has to be added before the BooksTable class.
 ```javascript
@@ -127,7 +125,9 @@ class BooksCollection{
 		book.updateProperties(obj);
 	}
 }
+EventSubscriptionTrait.useBy(BooksCollection.prototype);
 ```
+The last line implement the trait to the BooksCollection class.
 
 We also update the updateProperties method in BooksTable to:
 ```javascript
