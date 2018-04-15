@@ -72,7 +72,9 @@ class BooksTable{
 		// map() will loop the fields property and create the <th> elements
 		this.tableHeaderElement.innerHTML = `
 			<tr>
-				${this.fields.map(item => `<th>${item}</th>`).join('')}
+				${this.fields.map(item => `
+					<th>${item}</th>
+				`).join('')}
 			</tr>
 		`;
 	}
