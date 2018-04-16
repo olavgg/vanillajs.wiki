@@ -6,16 +6,20 @@ First we start with a model for books:
 ```javascript
 class Book{
 
-    constructor(obj){
-        this.updateProperties(obj);
-    }
+	constructor(obj){
+		this.updateProperties(obj);
+	}
 
-    updateProperties(obj){
-        this.id = obj.id;
-        this.author = obj.author;
-        this.title = obj.title;
-        this.isbn = obj.isbn;
-    }
+	updateProperties(obj){
+		this.id = obj.id;
+		this.author = obj.author;
+		this.title = obj.title;
+		this.isbn = obj.isbn;
+	}
+
+	static getFields(){
+		return ['id', 'title', 'isbn', 'author'];
+	}
 
 }
 ```
@@ -81,16 +85,17 @@ class BooksTable{
 
 	renderBody(){
 		this.tableBodyElement.innerHTML = `
-			${this.books.map(book => `
+			${this.booksCollection.books.map(book => `
 				<tr>
 					<td>${book.id}</td>
-					<td>${book.author.name}</td>
 					<td>${book.title}</td>
 					<td>${book.isbn}</td>
+					<td>${book.author.name}</td>
 				</tr>
 			`).join('')}
 		`;
 	}
+
 	render(){
 		this.renderHead();
 		this.renderBody();
