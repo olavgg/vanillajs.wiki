@@ -429,7 +429,7 @@ class BooksTable{
 A lot of things has been added, BooksTable class now have events for showing both the add and edit book form modal. But the most interesting part is that we are now subscribing for events when our BooksCollection class gets a new book or an updated book.
 
 
-The code is very simple, we just create a function this will invoke the BooksTable render() method when gets a new book or an updated book:
+The code is very simple, we just create a function this will invoke the BooksTable render() method when there is a new book or when you update a book:
 ```javascript
 
 // BooksTable class
