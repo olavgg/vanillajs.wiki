@@ -1,6 +1,6 @@
 ## Introduction
 
-I’ve been programming DOM manipulations with Javascript for 15 years. Frontend development has always been fun in its won way where I always needed to give IE special treatment. But as my clients stopped demanding support for IE6 for a many years ago, supporting IE has been okeyish and web development a lot of fun.
+I’ve been programming DOM manipulations with Javascript for 15 years and frontend development has always been fun in its own way. Even if I always had to give IE some special treatment.
 
 ## Javascript frameworks
 
