@@ -442,5 +442,5 @@ The code is very simple, we just create a function this will invoke the BooksTab
 ```
 
 Thats it! Now you should see the your new table working as the following picture
-![books table with btn](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/books_table_with_add_btn.png)
+![books table with btn](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/vanillajs_example.gif)
 
