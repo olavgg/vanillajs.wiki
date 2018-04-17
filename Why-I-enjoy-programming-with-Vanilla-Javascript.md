@@ -16,9 +16,10 @@ I’ve also only recently started to use Ecmascript 6. Mostly because browser co
 
 I want to show how easy it is to develop a complex frontend application with just Vanilla JS. The biggest complaint I hear with Vanilla JS is lack of structure and it quickly becomes a mess. This is rather a team/management problem. Agreeing on how the code should be structured is something that everyone needs to agree on. As a developer you spend a lot of time of reading code, and the code you write should first foremost always be written in a way which is as most helpful as possible for the whole team. Solo developers / solo “rockstars” are those who create a mess.
 
-The examples will be a table with books and authors relation, with dialogs/modals for editing book/author objects. I will use class, super, good old design patterns and template literals.
+The example I will show you, is a table with books and authors relation, with dialogs/modals for editing book/author objects. I will use classes, good old design patterns and template literals.
 
-I have create a three step guide for Vanilla Javascript programming. 
+This is a three step guide for Vanilla Javascript programming. 
+
 * [First guide is the static webpage.](https://github.com/olavgg/vanillajs/wiki/The-static-website-vanilla-javascript)
 
 * [Second guide is managing state with dynamic content.](https://github.com/olavgg/vanillajs/wiki/Add-dynamic-content-and-manage-state-with-vanilla-Javascript)
