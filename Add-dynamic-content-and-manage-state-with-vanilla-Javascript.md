@@ -1,52 +1,14 @@
-So we have come so far to implement a table, and now we want to add manipulations to it.
-
 # Adding more infrastructure
 
-## Traits
-I will not go much into what traits is, you can search the web for more information. Basically a Trait is a structual construct which makes it easier to create class behavior without repeating yourself. It is similar to mixins, just that it you don't need to add it to every instance. 
-There is a good [stack overflow post](https://stackoverflow.com/questions/1978770/traits-in-javascript) for a simple Trait implementation in Javascript:
+So we have come so far to implement a table, and now we want to add manipulations to it. Please keep in mind that you have to order the classes correctly, subclasses need to be parsed after the parent class
+## A design pattern for re-rendering of the books table
+We need a smart way to update our table when we add or update a book. One easy way is to create a class that we extend, so lets create the Observable class
 ```javascript
-function Trait (methods) {
-	this.traits = [methods];
-}
+class Observable{
 
-Trait.prototype = {
-
-	constructor: Trait,
-
-	uses: function (trait) {
-		this.traits = this.traits.concat(trait.traits);
-		return this;
-	},
-
-	useBy: function (obj) {
-		for(let i = 0; i < this.traits.length; ++i) {
-			let methods = this.traits[i];
-			for (let prop in methods) {
-				if (methods.hasOwnProperty(prop)) {
-					obj[prop] = obj[prop] || methods[prop];
-				}
-			}
-		}
+	constructor(){
+		this.subscribers = [];
 	}
-
-};
-
-Trait.unimplemented = function (obj, traitName) {
-
-	if (obj === undefined || traitName === undefined) {
-		throw new Error ("Unimplemented trait property.");
-	}
-	throw new Error (traitName + " is not implemented for " + obj);
-
-};
-```
-
-We also need our Trait, the EventSubscriptionTrait. This trait will implement subscribe and notify methods to your classes. You will see later how it works. The trait can be implemented as following:
-```javascript
-const EventSubscriptionTrait = new Trait ({
-
-	changeSubscribers: [],
 
 	/**
 	 * Subscribe for changes
@@ -55,9 +17,9 @@ const EventSubscriptionTrait = new Trait ({
 	 * @params Function fn
 	 * @return null
 	 */
-	subscribeForChanges: function (fn) {
-		this.changeSubscribers.push(fn);
-	},
+	subscribe(fn) {
+		this.subscribers.push(fn);
+	}
 
 	/**
 	 * Unsubscribe from being notified when this model changes.
@@ -65,38 +27,37 @@ const EventSubscriptionTrait = new Trait ({
 	 * @params Function fn
 	 * @return null
 	 */
-	unsubscribeChanges: function (fn) {
-		this.changeSubscribers = this.changeSubscribers.filter(
+	unsubscribe(fn) {
+		this.subscribers = this.subscribers.filter(
 			function(item){
 				return item !== fn;
 			}
 		);
-	},
+	}
 
 	/**
 	 * Notify subscribers
 	 *
 	 * @return null
 	 */
-	notifyChangeSubscribers: function() {
-		for(let i = 0; i < this.changeSubscribers.length; i++){
-			this.changeSubscribers[i]();
+	notifySubscribers() {
+		for(let i = 0; i < this.subscribers.length; i++){
+			this.subscribers[i]();
 		}
 	}
 
-});
-
+}
 ```
+As you see we have three methods, a subscribe method, unsubscribe and notifySubscriber. This is called the [Observer Pattern](https://en.wikipedia.org/wiki/Observer_pattern), you can see another example written in javascript of it [here](https://gist.github.com/Integralist/763762).
 
 ## Refactoring books reference
-We want to change the books list reference as we want to implement our EventSubscriptionTrait when we add/update/delete books.
-
-For this we create a BooksCollections class which has to be added before the BooksTable class.
+We also change the books list reference in our BooksTable class as we want to use our Observable class when we add and update our books. The BooksCollections class looks like this.
 ```javascript
-class BooksCollection{
+class BooksCollection extends Observable{
 
-	constructor(){
-		this.books = [];
+	constructor(obj){
+		super();
+		this.books = obj.books || [];
 	}
 
 	getBook(id){
@@ -109,120 +70,52 @@ class BooksCollection{
 
 	addBook(book){
 		this.books.push(book);
-		this.notifyChangeSubscribers();
-	}
-
-	deleteBook(book){
-		for(let i = 0; i < this.books.length; i++){
-			if(this.books[i] === book){
-				this.books.splice(i, 1);
-				break;
-			}
-		}
-		this.notifyChangeSubscribers();
+		this.notifySubscribers();
 	}
 
 	updateBook(obj){
 		const book = this.getBook(obj.id);
 		book.updateProperties(obj);
-		this.notifyChangeSubscribers();
+		this.notifySubscribers();
 	}
 }
-
-EventSubscriptionTrait.useBy(BooksCollection.prototype);
 ```
-The last line implement the trait to the BooksCollection class.
+Notice that we invoke the notifySubscribers() method when we add a book or update a book.
 
-We also update the updateProperties method in BooksTable to:
+## Add and Edit Book Form Modal
+Now we will implement a lot of code for handling the workflow
+
+First up is a function for showing, hiding and appending elements to the grey background for modals.
 ```javascript
-	updateProperties(obj) {
-		this.booksCollection = new BooksCollection();
-		for(let i = 0; i < obj.books.length; i++){
-			this.booksCollection.addBook(obj.books[i]);
+const GreyModalElement = function() {
+	const element = document.getElementById('grey-modal-background');
+	return {
+		show: function() {
+			element.classList.remove('hidden');
+		},
+		hide: function() {
+			element.innerHTML = "";
+			element.classList.add('hidden');
+		},
+		appendChild: function(childElement) {
+			element.appendChild(childElement);
 		}
 	}
+}();
 ```
+It is not a class as we only need one "instance".
 
-# Implementing the add book button
+Next up are the form classes, we will create 4 of them. This may look like an awful amount of code, but it is quite simple actually. I will try to explain their purpose.
 
-Lets start with the simple stuff first. Adding an add new book button.
 
-## Create the button element
-In the BooksTable class in the buildDOMElements() method we add the code for the button:
-```javascript
-        buildDOMElements() {
-		this.tableElement = document.createElement('TABLE');
+1. The first class is BaseFormAbstract, it is an [abstract class](https://en.wikipedia.org/wiki/Abstract_type), you cannot instantiate it and it only serves one purpose: building the FORM element. It can be used for any types of forms you will create.
 
-		this.tableHeaderElement = this.tableElement.createTHead();
+2. Next class is CreateBookForm which extends the BaseFormAbstract class. This creates the book form, with all the relevant fields. It also creates the cancel and submit button elements with eventlisteners for the form. When you submit the form it will also run form validation, which are nice when you don't want the end-user to submit empty fields. But this class still use form submit, and we are developing a javascript example with *no backend*.
 
-		// There is no createTBody function
-		this.tableBodyElement = document.createElement('TBODY');
-		this.tableElement.appendChild(this.tableBodyElement);
+3. The CreateBookFormForTable class is the form we create when we want to add a book to our table. We have all the behavior we want in the CreateBookForm class, except for the submit method. So the only thing different with this class is the submit method. This is an excellent way to show good code reuse by extending classes.
 
-		// Add book button element
-		this.createBookBtnElement = document.createElement('BUTTON');
-		this.createBookBtnElement.textContent = "Create Book";
-	}
-```
-We also need to add it to the render() method:
-```javascript
-	render(){
-		this.renderHead();
-		this.renderBody();
+4. Finally we have the EditBookFormForTable class, it also extends the CreateBookForm class. When editing a book, we need to bind book data to the form. So it has a bindBookToForm() method for that. We also need a id field that will work as a reference to which book in the BooksCollection class we are going to update.
 
-		this.containerElement.innerHTML = "";
-		this.containerElement.appendChild(this.tableElement);
-
-		// Append add book button element to the container
-		this.containerElement.appendChild(this.createBookBtnElement);
-	}
-```
-
-Thats it! Now you should see the book button when you refresh:
-![books table with btn](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/books_table_with_add_btn.png)
-
-## Create the eventlistener
-But we also need to implement functionality for the button. It needs an [eventlistener](https://developer.mozilla.org/en-US/docs/Web/API/EventListener)
-
-Lets start with some code refactoring where we move the creation of add book button element to its own method.
-```javascript
-	buildDOMElements() {
-		this.tableElement = document.createElement('TABLE');
-
-		this.tableHeaderElement = this.tableElement.createTHead();
-
-		// There is no createTBody function
-		this.tableBodyElement = document.createElement('TBODY');
-		this.tableElement.appendChild(this.tableBodyElement);
-
-		this.buildAddBookBtn();
-	}
-
-	buildAddBookBtn(){
-		// Add book button element
-		this.createBookBtnElement = document.createElement('BUTTON');
-		this.createBookBtnElement.textContent = "Create Book";
-
-		const showCreateBookModalFn = () => {
-			const modalContainerEle =
-				document.getElementById('grey-modal-background');
-			modalContainerEle.classList.remove('hidden');
-
-			const createBookForm =
-				new CreateBookFormForTable({}, this.booksCollection);
-			createBookForm.render();
-			modalContainerEle.appendChild(createBookForm.formElement);
-		};
-
-		this.createBookBtnElement
-			.addEventListener('click', showCreateBookModalFn);
-	}
-```
-
-Now we have a function that displays a grey background layer over the whole web page and create an instance of the CreateBookForTable class. So what is that class?
-We need to implement the code for it:
-
-We start with a base form class, **BaseFormAbstract**
 ```javascript
 class BaseFormAbstract{
 
@@ -258,26 +151,18 @@ class BaseFormAbstract{
 		this.formElement.submit();
 	}
 }
-```
-This is an abstract class, which means that you cannot instantiated it. It only handles the logic for the <form> element.
 
-
-Next up is the actual form with fields:
-```javascript
 class CreateBookForm extends BaseFormAbstract{
 
 	constructor(obj){
 		super(obj);
 
 		this.destroyFormFn = () => {
-			const modalContainerEle =
-				document.getElementById("grey-modal-background");
-			modalContainerEle.innerHTML = "";
-			modalContainerEle.classList.add('hidden');
+			GreyModalElement.hide();
 		};
 
-		this.submitEventFn = e => {
-			e.preventDefault();
+		this.submitEventFn = event => {
+			event.preventDefault();
 			this.submit();
 		};
 
@@ -294,25 +179,13 @@ class CreateBookForm extends BaseFormAbstract{
 	updateSubmitButtonElement() {
 		this.submitButtonElement.textContent = "Add book";
 		this.submitButtonElement.classList.add('green');
-
 		this.submitButtonElement.addEventListener('click', this.submitEventFn);
-		this.submitButtonElement.addEventListener('keypress', e => {
-			if(document.activeElement === e.target){
-				this.submitEventFn(e);
-			}
-		});
 	}
 
 	buildCancelButton(){
 		this.cancelButtonElement = document.createElement('BUTTON');
 		this.cancelButtonElement.textContent = "Cancel";
-
 		this.cancelButtonElement.addEventListener('click', this.destroyFormFn);
-		this.cancelButtonElement.addEventListener('keypress', e => {
-			if(document.activeElement === e.target){
-				this.destroyFormFn();
-			}
-		});
 	}
 
 	validate(){
@@ -321,41 +194,55 @@ class CreateBookForm extends BaseFormAbstract{
 		const formFields =
 			this.formElement.querySelectorAll('input[type="text"]');
 		for(let i = 0; i < formFields.length; i++){
-
 			if(formFields[i].value === ""){
 				isValid = false;
+				// Add error class to input field
 				if(!formFields[i].classList.contains('error')){
 					formFields[i].classList.add('error');
 				}
 			} else {
+				// If no error, remove error class if exists
 				if(formFields[i].classList.contains('error')){
 					formFields[i].classList.remove('error');
 				}
 			}
-
 		}
 		return isValid;
+	}
+
+	submit(){
+		if(this.validate()){
+			this.formElement.submit();
+		}
 	}
 
 	render(){
 		this.formElement.innerHTML = `
 			<label>Title:</label>
-			<input type="text" name="title" value=""/>
+			<input type="text" name="title" value="" tabindex="10"/>
 			<label>ISBN:</label>
-			<input type="text" name="isbn" value=""/>
+			<input type="text" name="isbn" value="" tabindex="20"/>
 			<label>Author:</label>
-			<input type="text" name="author.name" value=""/>
+			<input type="text" name="author.name" value="" tabindex="30"/>
 		`;
+
+		this.cancelButtonElement.tabIndex = 100;
+		this.submitButtonElement.tabIndex = 110;
 
 		this.formElement.appendChild(this.submitButtonElement);
 		this.formElement.appendChild(this.cancelButtonElement);
+
+		// assign input elements to this object,
+		// so it is easier to reference them in code
+		this.inputFieldForTitle =
+			this.formElement.querySelector('input[name="title"]');
+		this.inputFieldForAuthor =
+			this.formElement.querySelector('input[name="author.name"]');
+		this.inputFieldForISBN =
+			this.formElement.querySelector('input[name="isbn"]');
 	}
 }
-```
 
-This class implements the fields, buttons and field validation. But this is not the CreateBookFormForTable class either. The CreateBookFormForTable class is a subclass of the CreateBookForm class:
-
-```javascript
 class CreateBookFormForTable extends CreateBookForm{
 
 	constructor(obj, booksCollection){
@@ -366,12 +253,12 @@ class CreateBookFormForTable extends CreateBookForm{
 	submit(){
 		if(this.validate()){
 			let book = new Book({
-				id: this.booksCollection.length + 2,
-				title: this.formElement.querySelector('input[name="title"]').value,
+				id: this.booksCollection.books.length + 1,
+				title: this.inputFieldForTitle.value,
 				author: new Author({
-					name: this.formElement.querySelector('input[name="author.name"]').value
+					name: this.inputFieldForAuthor.value
 				}),
-				isbn: this.formElement.querySelector('input[name="isbn"]').value
+				isbn: this.inputFieldForISBN.value
 			});
 			this.booksCollection.addBook(book);
 			this.destroyFormFn();
@@ -379,5 +266,181 @@ class CreateBookFormForTable extends CreateBookForm{
 	}
 
 }
+
+class EditBookFormForTable extends CreateBookForm{
+
+	constructor(obj, booksCollection, book){
+		super(obj);
+		this.booksCollection = booksCollection;
+		this.book = book;
+
+		this.submitButtonElement.textContent = "Update book";
+		this.buildInputFieldForId();
+	}
+
+	buildInputFieldForId(){
+		this.inputFieldForId = document.createElement('INPUT');
+		this.inputFieldForId.name = "id";
+		this.formElement.appendChild(this.inputFieldForId);
+	}
+
+	bindBookToForm() {
+		this.inputFieldForTitle.value = this.book.title;
+		this.inputFieldForAuthor.value = this.book.author.name;
+		this.inputFieldForISBN.value = this.book.isbn;
+		this.inputFieldForId.value = this.book.id;
+	}
+
+	submit(){
+		if(this.validate()){
+			const bookProperties = {
+				id: Number(this.inputFieldForId.value),
+				title: this.inputFieldForTitle.value,
+				// I just create a new author here for the sake of simplicity
+				author: new Author({
+					name: this.inputFieldForAuthor.value
+				}),
+				isbn: this.inputFieldForISBN.value
+			};
+			this.booksCollection.updateBook(bookProperties);
+			this.destroyFormFn();
+		}
+	}
+
+	render(){
+		super.render();
+		this.bindBookToForm();
+	}
+}
 ```
-Ecmascript 6 does not support nesting of classes, so we cannot encapsulate this class inside the BooksTable class. But this class is only for the BooksTable. It also comes with an extra argument as we need to use the same booksCollection reference.
+
+## Final changes
+We are getting close to having a working example. Next step is updating our BooksTable class:
+```javascript
+class BooksTable{
+
+	constructor(obj){
+		this.containerElement = obj.containerElement;
+		this.fields = Book.getFields();
+		this.updateProperties(obj);
+
+		this.showCreateBookModalFn = () => {
+			const createBookForm =
+				new CreateBookFormForTable({}, this.booksCollection);
+			createBookForm.render();
+
+			GreyModalElement.appendChild(createBookForm.formElement);
+			GreyModalElement.show();
+			createBookForm.inputFieldForTitle.focus();
+		};
+
+		this.showEditBookModalFn = event => {
+			// This make sure that we always get the row element even if we
+			// click the td element
+			const rowElement = event.target.closest('tr');
+			const bookId =
+				Number(rowElement.querySelector('td:first-child').textContent);
+
+			const editBookForm =
+				new EditBookFormForTable(
+					{},
+					this.booksCollection,
+					this.booksCollection.getBook(bookId)
+				);
+			editBookForm.render();
+
+			GreyModalElement.show();
+			GreyModalElement.appendChild(editBookForm.formElement);
+			editBookForm.inputFieldForTitle.focus();
+		};
+
+		this.buildDOMElements();
+		this.render();
+	}
+
+	updateProperties(obj) {
+		this.booksCollection = new BooksCollection(obj);
+		this.booksCollection.subscribe(()=>{
+			this.render();
+		});
+	}
+
+	buildDOMElements() {
+		this.tableElement = document.createElement('TABLE');
+
+		this.tableHeaderElement = this.tableElement.createTHead();
+
+		// There is no createTBody function
+		this.tableBodyElement = document.createElement('TBODY');
+		this.tableElement.appendChild(this.tableBodyElement);
+
+		this.buildAddBookBtn();
+	}
+
+	buildAddBookBtn(){
+		// Add book button element
+		this.createBookBtnElement = document.createElement('BUTTON');
+		this.createBookBtnElement.textContent = "Create Book";
+
+		this.createBookBtnElement
+			.addEventListener('click', this.showCreateBookModalFn);
+	}
+
+	renderHead(){
+		// map() will loop the fields property and create the <th> elements
+		this.tableHeaderElement.innerHTML = `
+			<tr>
+				${this.fields.map(item => `<th>${item}</th>`).join('')}
+			</tr>
+		`;
+	}
+
+	renderBody(){
+		this.tableBodyElement.innerHTML = `
+			${this.booksCollection.books.map(book => `
+				<tr>
+					<td>${book.id}</td>
+					<td>${book.title}</td>
+					<td>${book.isbn}</td>
+					<td>${book.author.name}</td>
+				</tr>
+			`).join('')}
+		`;
+
+		for(let i = 0; i < this.tableBodyElement.children.length; i++){
+			const rowElement = this.tableBodyElement.children[i];
+			rowElement.addEventListener('click', this.showEditBookModalFn);
+		}
+	}
+
+	render(){
+		this.renderHead();
+		this.renderBody();
+
+		this.containerElement.innerHTML = "";
+		this.containerElement.appendChild(this.tableElement);
+
+		// Append add book button element to the container
+		this.containerElement.appendChild(this.createBookBtnElement);
+	}
+
+}
+```
+A lot of things has been added, BooksTable class now have events for showing both the add and edit book form modal. But the most interesting part is that we are now subscribing for events when our BooksCollection class gets a new book or an updated book.
+
+
+The code is very simple, we just create a function this will invoke the BooksTable render() method when gets a new book or an updated book:
+```javascript
+
+// BooksTable class
+	updateProperties(obj) {
+		this.booksCollection = new BooksCollection(obj);
+		this.booksCollection.subscribe(()=>{
+			this.render();
+		});
+	}
+```
+
+Thats it! Now you should see the your new table working as the following picture
+![books table with btn](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/books_table_with_add_btn.png)
+
