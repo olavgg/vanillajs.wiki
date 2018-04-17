@@ -444,3 +444,4 @@ The code is very simple, we just create a function this will invoke the BooksTab
 Thats it! Now you should see the your new table working as the following picture
 ![books table with btn](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/vanillajs_example.gif)
 
+The [example2 folder](https://github.com/olavgg/vanillajs/tree/master/example2) contains the full source code for a working example.
