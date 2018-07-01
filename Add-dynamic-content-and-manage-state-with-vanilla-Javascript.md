@@ -3,7 +3,7 @@
 So we have come so far to implement a table, and now we want to add manipulations to it. Please keep in mind that you have to order the classes correctly, subclasses need to be parsed after the parent class
 
 ## A design pattern for re-rendering of the books table
-We need a smart way to update our table when we add or update a book. This is also called state management. There is a good old design pattern we can use for this, so we create an Observable class which implementations can extend:
+We need a smart way to update our table when we add or update a book. This is also called state management. There is a good old design pattern we can use for this, so we create an Observable class that implementations can extend:
 ```javascript
 class Observable{
 
