@@ -1,8 +1,9 @@
 # Adding more infrastructure
 
 So we have come so far to implement a table, and now we want to add manipulations to it. Please keep in mind that you have to order the classes correctly, subclasses need to be parsed after the parent class
+
 ## A design pattern for re-rendering of the books table
-We need a smart way to update our table when we add or update a book. One easy way is to create a class that we extend, so lets create the Observable class
+We need a smart way to update our table when we add or update a book. This is also called state management. There is a good old design pattern we can use for this, so we create an Observable class which implementations can extend:
 ```javascript
 class Observable{
 
@@ -51,13 +52,13 @@ class Observable{
 As you see we have three methods, a subscribe method, unsubscribe and notifySubscriber. This is called the [Observer Pattern](https://en.wikipedia.org/wiki/Observer_pattern), you can see another example written in javascript of it [here](https://gist.github.com/Integralist/763762).
 
 ## Refactoring books reference
-We also change the books list reference in our BooksTable class as we want to use our Observable class when we add and update our books. The BooksCollections class looks like this.
+We also change the books list reference in our BooksTable class. We create a new books collection class that extends our Observable class. The BooksCollections class looks like this.
 ```javascript
 class BooksCollection extends Observable{
 
-	constructor(obj){
+	constructor(books){
 		super();
-		this.books = obj.books || [];
+		this.books = books;
 	}
 
 	getBook(id){
@@ -80,7 +81,7 @@ class BooksCollection extends Observable{
 	}
 }
 ```
-Notice that we invoke the notifySubscribers() method when we add a book or update a book.
+Notice that we invoke the notifySubscribers() method when we add a book or update a book. This means any subscriber for events in this class will get notified. We will implement the subscribers later.
 
 ## Add and Edit Book Form Modal
 Now we will implement a lot of code for handling the workflow
@@ -103,7 +104,7 @@ const GreyModalElement = function() {
 	}
 }();
 ```
-It is not a class as we only need one "instance".
+It is not a class as we only need one "instance". Also called a singleton.
 
 Next up are the form classes, we will create 4 of them. This may look like an awful amount of code, but it is quite simple actually. I will try to explain their purpose.
 
@@ -359,7 +360,9 @@ class BooksTable{
 	}
 
 	updateProperties(obj) {
-		this.booksCollection = new BooksCollection(obj);
+		this.booksCollection = new BooksCollection(obj.books);
+                // Here we add our subscribe function that will execute 
+                // whenever something change in the booksCollection instance
 		this.booksCollection.subscribe(()=>{
 			this.render();
 		});
