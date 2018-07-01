@@ -22,6 +22,8 @@ This is a three step guide for Vanilla Javascript programming.
 
 * [First guide is the static webpage.](https://github.com/olavgg/vanillajs/wiki/The-static-website-vanilla-javascript)
 
-* [Second guide is managing state with dynamic content.](https://github.com/olavgg/vanillajs/wiki/Add-dynamic-content-and-manage-state-with-vanilla-Javascript)
+* [Second guide, Introduction to state management.](https://github.com/olavgg/vanillajs/wiki/State-management-with-the-observer-pattern)
 
-* [Third guide is solving DOM performance issues.](https://github.com/olavgg/vanillajs/wiki/Performance)
+* [Third guide is managing state with dynamic content.](https://github.com/olavgg/vanillajs/wiki/Add-dynamic-content-and-manage-state-with-vanilla-Javascript)
+
+* [Fourth guide is solving DOM performance issues.](https://github.com/olavgg/vanillajs/wiki/Performance)
