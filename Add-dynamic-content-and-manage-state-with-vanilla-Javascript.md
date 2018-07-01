@@ -61,6 +61,13 @@ class BooksCollection extends Observable{
 		this.books = books;
 	}
 
+        /**
+	 * Loop through all registered books and return
+         * the book object that matches the id.
+	 *
+	 * @params Number id
+	 * @return Book
+	 */
 	getBook(id){
 		for(let i = 0; i < this.books.length; i++){
 			if(this.books[i].id === id){
@@ -69,11 +76,25 @@ class BooksCollection extends Observable{
 		}
 	}
 
+        /**
+	 * Register a new book to this collection.
+         * Notify the subscribers.
+	 *
+	 * @params Book book
+	 * @return void
+	 */
 	addBook(book){
 		this.books.push(book);
 		this.notifySubscribers();
 	}
 
+        /**
+	 * Update a book object.
+         * Notify the subscribers.
+	 *
+	 * @params Object obj
+	 * @return void
+	 */
 	updateBook(obj){
 		const book = this.getBook(obj.id);
 		book.updateProperties(obj);
