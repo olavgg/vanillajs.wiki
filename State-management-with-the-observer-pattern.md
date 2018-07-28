@@ -114,7 +114,8 @@ Notice that we invoke the notifySubscribers() method when we add a book or updat
 The code for state management is in place, now its time to add the function that will be invoked when we make changes in our books collection.
 
 ```javascript
-        // We add an arrow function that will be executed each time notifySubscribers() is invoked
+        // We add an arrow function that will be executed 
+        // each time notifySubscribers() is invoked
         bookCollectionInstance.subscribe(() => {
 		const bookTable = document.getElementById("book-table");
 		bookTable.innerHTML = `
