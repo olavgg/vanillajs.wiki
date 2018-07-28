@@ -33,11 +33,9 @@ class Observable{
 	 * @return null
 	 */
 	unsubscribe(fn) {
-		this.subscribers = this.subscribers.filter(
-			function(item){
-				return item !== fn;
-			}
-		);
+		this.subscribers = this.subscribers.filter( item => {
+			return item !== fn;
+		});
 	}
 
 	/**
