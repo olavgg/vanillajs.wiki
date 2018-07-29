@@ -177,4 +177,4 @@ Check the [example1 folder](https://github.com/olavgg/vanillajs/tree/master/exam
 When all this is implemented you will have the following table:
 ![books table](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/table.png)
 
-Next step is to make this table more dynamic. We need to make it possible to add, edit and delete books. Head over to the next [example](https://github.com/olavgg/vanillajs/wiki/Add-dynamic-content-and-manage-state-with-vanilla-Javascript).
+Next step is to make this table more dynamic. We need to make it possible to add, edit and delete books. Head over to [example2](https://github.com/olavgg/vanillajs/wiki/State-management-with-the-observer-pattern).
