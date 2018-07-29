@@ -33,9 +33,7 @@ class Observable{
 	 * @return null
 	 */
 	unsubscribe(fn) {
-		this.subscribers = this.subscribers.filter( item => {
-			return item !== fn;
-		});
+		this.subscribers = this.subscribers.filter( it => it !== fn );
 	}
 
 	/**
@@ -44,9 +42,7 @@ class Observable{
 	 * @return null
 	 */
 	notifySubscribers() {
-		for(let i = 0; i < this.subscribers.length; i++){
-			this.subscribers[i]();
-		}
+		this.subscribers.forEach( fn => fn() );
 	}
 
 }
