@@ -5,7 +5,7 @@ One of the questions many React developers ask me, is how do I do state manageme
 
 
 ## Adding more infrastructure
-So we have come so far to implement a table, and now we want to change its state. We need a smart way to update our table when we add or update a book. Please keep in mind that you have to order the classes correctly, subclasses need to be parsed after the parent class.
+So we have come so far to implement a table, and now we want to change its state. We need a smart way to update our table when we add or update a book. Please keep in mind that you have to order the classes correctly when saving them to the js file, subclasses need to be parsed in browser after the parent class.
 
 We start with creating an Observable class with an implementation can extend:
 ```javascript
