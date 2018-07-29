@@ -68,11 +68,7 @@ class BooksCollection extends Observable{
 	 * @return Book
 	 */
 	getBook(id){
-		for(let i = 0; i < this.books.length; i++){
-			if(this.books[i].id === id){
-				return this.books[i];
-			}
-		}
+		return this.books.find( it => it.id === id);
 	}
 
         /**
