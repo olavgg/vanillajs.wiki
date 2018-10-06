@@ -133,4 +133,6 @@ The code for state management is in place, now its time to add the function that
 	bookCollectionInstance.notifySubscribers();
 ```
 
-That's it. You are now ready to play with this. A full working example can be found in the example2 folder
+That's it. You are now ready to play with this. A full working example can be found in the [example2 folder](https://github.com/olavgg/vanillajs/tree/master/example2)
+
+Next is [example3, a complete example!](https://github.com/olavgg/vanillajs/wiki/Add-dynamic-content-and-manage-state-with-vanilla-Javascript).
