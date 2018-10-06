@@ -158,6 +158,8 @@ All you need now is a html page to show the results. Lets create books.html
 
 <script type="application/javascript" src="js/application.js"></script>
 <script type="application/javascript">
+	
+	// Create book objects
 	let books = [
 		new BookModel({
 			id: 1,
@@ -191,9 +193,11 @@ All you need now is a html page to show the results. Lets create books.html
 		})
 	];
 
+	// Find all DOM elements which we want to render to
 	const bookTables =
 		document.querySelectorAll('[data-container="books-table"]');
 	for(let i = 0; i < bookTables.length; i++){
+		// Initialize the table component
 		new BookTableComponent({
 			books: books,
 			containerElement: bookTables[i]
@@ -207,4 +211,4 @@ Check the [example1 folder](https://github.com/olavgg/vanillajs/tree/master/exam
 When all this is implemented you will have the following table:
 ![books table](https://raw.githubusercontent.com/olavgg/vanillajs/master/images/table.png)
 
-Next step is to make this table more dynamic. We need to make it possible to add, edit and delete books. Head over to [example2](https://github.com/olavgg/vanillajs/wiki/State-management-with-the-observer-pattern).
+Next step is to implement state management. We need to make it possible to add, edit and delete books and reflect changes in the DOM. Head over to [example2](https://github.com/olavgg/vanillajs/wiki/State-management-with-the-observer-pattern).
