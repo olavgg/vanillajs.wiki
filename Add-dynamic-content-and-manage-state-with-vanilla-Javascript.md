@@ -1,6 +1,6 @@
 
 ## Add and Edit Book Form Modal
-Now we will implement a lot of code for handling the workflow
+Now we will implement a lot of code for handling the workflow. This is unfortunately a large example, we do a lot of stuff here. But I have tried to break it down to make it easier to follow.
 
 First up is a function for showing, hiding and appending elements to the grey background for modals.
 ```javascript
@@ -27,14 +27,18 @@ Next up are the form classes, we will create 4 of them. This may look like an aw
 
 1. The first class is BaseFormAbstract, it is an [abstract class](https://en.wikipedia.org/wiki/Abstract_type), you cannot instantiate it and it only serves one purpose: building the FORM element. It can be used for any types of forms you will create.
 
-2. Next class is CreateBookForm which extends the BaseFormAbstract class. This creates the book form, with all the relevant fields. It also creates the cancel and submit button elements with eventlisteners for the form. When you submit the form it will also run form validation, which are nice when you don't want the end-user to submit empty fields. But this class still use form submit, and we are developing a javascript example with *no backend*.
+2. Next class is BookFormAbstract which extends the BaseFormAbstract class. Another abstract class that you never want to instantiate directly. This class constructs a default book form that you can build on with further class extending. It also creates the cancel and submit button elements with eventlisteners for the form. When you submit the form it will also run form validation, which is nice when you don't want the end-user to submit empty fields. But this class still use form submit, and we are developing a javascript example with *no backend*.
 
-3. The CreateBookFormForTable class is the form we create when we want to add a book to our table. We have all the behavior we want in the CreateBookForm class, except for the submit method. So the only thing different with this class is the submit method. This is an excellent way to show good code reuse by extending classes.
+3. The CreateBookFormComponent class is the form we create when we want to add a book to our table. We have all the behavior we want in the BookFormAbstract class, except for the submit method. So the only thing different with this class is the submit method. This is an excellent way to show good code reuse by extending classes.
 
-4. Finally we have the EditBookFormForTable class, it also extends the CreateBookForm class. When editing a book, we need to bind book data to the form. So it has a bindBookToForm() method for that. We also need a id field that will work as a reference to which book in the BooksCollection class we are going to update.
+4. Finally we have the EditBookFormComponent class, it also extends the BookFormAbstract class. When editing a book, we need to bind book data to the form. So it has a bindBookToForm() method for that. We also need a id field that will work as a reference to which book in the BooksCollection class we are going to update.
 
 ```javascript
-class BaseFormAbstract{
+/**
+	 * Abstract class BaseForm
+	 * This class contains business logic for the form and the submit button.
+	 */
+	class BaseFormAbstract{
 
 	constructor(obj){
 		if (new.target === BaseFormAbstract) {
@@ -69,10 +73,17 @@ class BaseFormAbstract{
 	}
 }
 
-class CreateBookForm extends BaseFormAbstract{
+/**
+ * Abstract class BookFormAbstract
+ * This class contains business logic for the book form.
+ */
+class BookFormAbstract extends BaseFormAbstract{
 
 	constructor(obj){
 		super(obj);
+		if (new.target === BookFormAbstract) {
+			throw new TypeError("Cannot construct Abstract instances directly");
+		}
 
 		this.destroyFormFn = () => {
 			GreyModalElement.hide();
@@ -160,7 +171,11 @@ class CreateBookForm extends BaseFormAbstract{
 	}
 }
 
-class CreateBookFormForTable extends CreateBookForm{
+/**
+ * Create book form component
+ * This class contains business logic creating a book.
+ */
+class CreateBookFormComponent extends BookFormAbstract{
 
 	constructor(obj, booksCollection){
 		super(obj);
@@ -169,10 +184,10 @@ class CreateBookFormForTable extends CreateBookForm{
 
 	submit(){
 		if(this.validate()){
-			let book = new Book({
+			let book = new BookModel({
 				id: this.booksCollection.books.length + 1,
 				title: this.inputFieldForTitle.value,
-				author: new Author({
+				author: new AuthorModel({
 					name: this.inputFieldForAuthor.value
 				}),
 				isbn: this.inputFieldForISBN.value
@@ -184,7 +199,11 @@ class CreateBookFormForTable extends CreateBookForm{
 
 }
 
-class EditBookFormForTable extends CreateBookForm{
+/**
+ * Create book form component
+ * This class contains business logic updating a book.
+ */
+class EditBookFormComponent extends BookFormAbstract{
 
 	constructor(obj, booksCollection, book){
 		super(obj);
@@ -214,7 +233,7 @@ class EditBookFormForTable extends CreateBookForm{
 				id: Number(this.inputFieldForId.value),
 				title: this.inputFieldForTitle.value,
 				// I just create a new author here for the sake of simplicity
-				author: new Author({
+				author: new AuthorModel({
 					name: this.inputFieldForAuthor.value
 				}),
 				isbn: this.inputFieldForISBN.value
@@ -232,18 +251,25 @@ class EditBookFormForTable extends CreateBookForm{
 ```
 
 ## Final changes
-We are getting close to having a working example. Next step is updating our BooksTable class:
+We are getting close to having a working example. Next step is updating our BookTableComponent class:
 ```javascript
-class BooksTable{
+/**
+ * Book table component. We call this a component as its behaviour is a
+ * reusable component for web composition.
+ *
+ * With this design it is also easier to map it over to a true web-component,
+ * which will hopefully soon become a standard in all the major browsers.
+ */
+class BookTableComponent{
 
 	constructor(obj){
 		this.containerElement = obj.containerElement;
-		this.fields = Book.getFields();
+		this.fields = BookModel.getFields();
 		this.updateProperties(obj);
 
 		this.showCreateBookModalFn = () => {
 			const createBookForm =
-				new CreateBookFormForTable({}, this.booksCollection);
+				new CreateBookFormComponent({}, this.booksCollection);
 			createBookForm.render();
 
 			GreyModalElement.appendChild(createBookForm.formElement);
@@ -259,7 +285,7 @@ class BooksTable{
 				Number(rowElement.querySelector('td:first-child').textContent);
 
 			const editBookForm =
-				new EditBookFormForTable(
+				new EditBookFormComponent(
 					{},
 					this.booksCollection,
 					this.booksCollection.getBook(bookId)
@@ -276,9 +302,7 @@ class BooksTable{
 	}
 
 	updateProperties(obj) {
-		this.booksCollection = new BooksCollection(obj.books);
-                // Here we add our subscribe function that will execute 
-                // whenever something change in the booksCollection instance
+		this.booksCollection = new BookCollectionModel(obj.books);
 		this.booksCollection.subscribe(()=>{
 			this.render();
 		});
@@ -293,10 +317,10 @@ class BooksTable{
 		this.tableBodyElement = document.createElement('TBODY');
 		this.tableElement.appendChild(this.tableBodyElement);
 
-		this.buildAddBookBtn();
+		this.createAddBookBtn();
 	}
 
-	buildAddBookBtn(){
+	createAddBookBtn(){
 		// Add book button element
 		this.createBookBtnElement = document.createElement('BUTTON');
 		this.createBookBtnElement.textContent = "Create Book";
@@ -345,13 +369,13 @@ class BooksTable{
 
 }
 ```
-A lot of things has been added, BooksTable class now have events for showing both the add and edit book form modal. But the most interesting part is that we are now subscribing for events when our BooksCollection class gets a new book or an updated book.
+A lot of things has been added, BookTableComponent class now have events for showing both the add and edit book form modal. But the most interesting part is that we are now subscribing for events when our BooksCollectionModel class gets a new book or an updated book.
 
 
-The code is very simple, we just create a function this will invoke the BooksTable render() method when there is a new book or when you update a book:
+The code is very simple, we just create a function this will invoke the BookTableComponent render() method when there is a new book or when you update a book:
 ```javascript
 
-// BooksTable class
+        // inside the BookTableComponent class
 	updateProperties(obj) {
 		this.booksCollection = new BooksCollection(obj);
 		this.booksCollection.subscribe(()=>{
