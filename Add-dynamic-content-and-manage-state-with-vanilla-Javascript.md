@@ -100,7 +100,6 @@ class BookFormAbstract extends BaseFormAbstract{
 	}
 
 	updateFormElement() {
-		this.formElement.name = "create-book";
 		this.formElement.className = "modal";
 	}
 
