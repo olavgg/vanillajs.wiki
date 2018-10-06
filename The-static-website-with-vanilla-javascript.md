@@ -2,57 +2,88 @@
 In this example I will show how to build something very simple. A table with books rendered with vanilla javascript. More dynamic functionality will be implemented in [example3](https://github.com/olavgg/vanillajs/tree/master/example3)
 
 ## Object design
-First we start with a model for books:
+First we start with a model for authors:
 ```javascript
-class Book{
+class AuthorModel{
 
+	/**
+	 * @param {id: Number, name: String}
+	 * @return AuthorModel
+	 */
 	constructor(obj){
 		this.updateProperties(obj);
 	}
 
+	/**
+	 * Map properties to this instance
+	 *
+	 * @param {id: Number, name: String}
+	 * @return void
+	 */
 	updateProperties(obj){
 		this.id = obj.id;
-		this.author = obj.author;
-		this.title = obj.title;
-		this.isbn = obj.isbn;
-	}
-
-	static getFields(){
-		return ['id', 'title', 'isbn', 'author'];
+		if(obj.name) this.name = obj.name;
 	}
 
 }
 ```
 
 
-We also need a model for authors:
+We also need a model for books:
 ```javascript
-class Author{
+class BookModel{
 
-	constructor(obj){
+	/**
+	 * @param {id: Number, author: String, title: String, isbn: String}
+	 * @return AuthorModel
+	 */
+	constructor(obj) {
 		this.updateProperties(obj);
 	}
 
-	updateProperties(obj){
+	/**
+	 * Map properties to this instance
+	 *
+	 * @param {id: Number, author: String, title: String, isbn: String}
+	 * @return void
+	 */
+	updateProperties(obj) {
 		this.id = obj.id;
-		this.name = obj.name;
+		if (obj.author) this.author = obj.author;
+		if (obj.title) this.title = obj.title;
+		if (obj.isbn) this.isbn = obj.isbn;
 	}
 
+	/**
+	 * Get a list of properties for this class
+	 *
+	 * @returns {string[]}
+	 */
+	static getFields() {
+		return ['id', 'title', 'isbn', 'author'];
+	}
 }
 ```
 
 **Notice the updateProperties method.** The idea behind this is that when you need to update an instance of this class you run this method. I will explain more later why I've done this. But for now don't worry too much.
 
-Another thing I would like to point out. When I update an instance I want to update all fields. The reason for this is simplicity. There is no reason to over engineer with setters and getters. It will also make more sense later.
+Another thing I would like to point out. When I update an instance I want to update all fields. The reason for this is simplicity. There is no reason to over-engineer with setters and getters. It will also make more sense later.
 
 
-Finally we need to implement the table class
+Finally we need to implement the table component
 ```javascript
-class BooksTable{
+/**
+ * Book table component. We call this a component as its behaviour is a
+ * reusable component for web composition.
+ *
+ * With this design it is also easier to map it over to a true web-component,
+ * which will hopefully soon become a standard in all the major browsers.
+ */
+class BookTableComponent{
 
 	constructor(obj){
-	  this.containerElement = obj.containerElement;
-		this.fields = Book.getFields();
+		this.containerElement = obj.containerElement;
+		this.fields = BookModel.getFields();
 		this.updateProperties(obj);
 		this.buildDOMElements();
 		this.render();
@@ -76,16 +107,14 @@ class BooksTable{
 		// map() will loop the fields property and create the <th> elements
 		this.tableHeaderElement.innerHTML = `
 			<tr>
-				${this.fields.map(item => `
-					<th>${item}</th>
-				`).join('')}
+				${this.fields.map(item => `<th>${item}</th>`).join('')}
 			</tr>
 		`;
 	}
 
 	renderBody(){
 		this.tableBodyElement.innerHTML = `
-			${this.booksCollection.books.map(book => `
+			${this.books.map(book => `
 				<tr>
 					<td>${book.id}</td>
 					<td>${book.title}</td>
@@ -103,6 +132,7 @@ class BooksTable{
 		this.containerElement.innerHTML = "";
 		this.containerElement.appendChild(this.tableElement);
 	}
+
 }
 ```
 
@@ -129,34 +159,34 @@ All you need now is a html page to show the results. Lets create books.html
 <script type="application/javascript" src="js/application.js"></script>
 <script type="application/javascript">
 	let books = [
-		new Book({
+		new BookModel({
 			id: 1,
 			title: 'Horror stories with React',
-			author: new Author({name: 'Alfred Angular'}),
+			author: new AuthorModel({name: 'Alfred Angular'}),
 			isbn: "1111-222222-6666"
 		}),
-		new Book({
+		new BookModel({
 			id: 2,
 			title: 'The Angular Fiasco',
-			author: new Author({name: 'Robert React'}),
+			author: new AuthorModel({name: 'Robert React'}),
 			isbn: "1331-123456-7777"
 		}),
-		new Book({
+		new BookModel({
 			id: 3,
 			title: 'The Vue Skyfall',
-			author: new Author({name: 'Vanessa Vanilla'}),
+			author: new AuthorModel({name: 'Vanessa Vanilla'}),
 			isbn: "1411-987654-6666"
 		}),
-		new Book({
+		new BookModel({
 			id: 4,
 			title: 'jQuery the forgotten gem',
-			author: new Author({name: 'Ivar Explorer'}),
+			author: new AuthorModel({name: 'Ivar Explorer'}),
 			isbn: "2111-123789-5678"
 		}),
-		new Book({
+		new BookModel({
 			id: 5,
 			title: 'Angular Reboot 3',
-			author: new Author({name: 'Steven Syntax'}),
+			author: new AuthorModel({name: 'Steven Syntax'}),
 			isbn: "3311-000112-4545"
 		})
 	];
@@ -164,7 +194,7 @@ All you need now is a html page to show the results. Lets create books.html
 	const bookTables =
 		document.querySelectorAll('[data-container="books-table"]');
 	for(let i = 0; i < bookTables.length; i++){
-		new BooksTable({
+		new BookTableComponent({
 			books: books,
 			containerElement: bookTables[i]
 		});
