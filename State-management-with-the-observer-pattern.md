@@ -104,11 +104,19 @@ Notice that we invoke the notifySubscribers() method when we add a book or updat
 The code for state management is in place, now its time to add the function that will be invoked when we make changes in our books collection.
 
 ```javascript
-        // We add an arrow function that will be executed 
-        // each time notifySubscribers() is invoked
-        bookCollectionInstance.subscribe(() => {
+        // We add an arrow function that will be executed
+	// each time notifySubscribers() is invoked
+	bookCollectionInstance.subscribe(() => {
 		const bookTable = document.getElementById("book-table");
 		bookTable.innerHTML = `
+			<thead>
+			<tr>
+				<th>id</th>
+				<th>title</th>
+				<th>isbn</th>
+				<th>author</th>
+			</tr>
+			</thead>
 			${bookCollectionInstance.books.map(book => `
 				<tr>
 					<td>${book.id}</td>
@@ -119,6 +127,9 @@ The code for state management is in place, now its time to add the function that
 			`).join('')}
 		`;
 	});
+
+	// We don't have a render method yet, so we just invoke the arrow function
+	// we just added.
 	bookCollectionInstance.notifySubscribers();
 ```
 
